@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Order Tracking Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .services-status {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .service-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #667eea;
+        }
+
+        .service-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .service-card .status {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .status.healthy {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.unhealthy {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status.error {
+            background: #f5c6cb;
+            color: #721c24;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .stat-card .number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .label {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .orders-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .orders-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .controls {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .controls input,
+        .controls select,
+        .controls button {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.95em;
+        }
+
+        .controls button {
+            background: #667eea;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .controls button:hover {
+            background: #764ba2;
+        }
+
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .orders-table thead {
+            background: #f8f9fa;
+        }
+
+        .orders-table th {
+            padding: 15px;
+            text-align: left;
+            color: #333;
+            font-weight: bold;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .orders-table td {
+            padding: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .orders-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .status-badge.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-badge.confirmed {
+            background: #cfe2ff;
+            color: #084298;
+        }
+
+        .status-badge.processing {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-badge.shipped {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .status-badge.delivered {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .status-badge.cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .refresh-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .refresh-btn:hover {
+            background: #764ba2;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .services-status,
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .orders-table {
+                font-size: 0.85em;
+            }
+
+            .orders-table th,
+            .orders-table td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 E-Commerce Order Tracking Dashboard</h1>
+            <p class="subtitle">Real-time monitoring of orders and microservices</p>
+        </header>
+
+        <div class="services-status">
+            <div class="service-card">
+                <h3>🛍️ Catalog Service</h3>
+                <span class="status <%= servicesStatus.catalog %>"><%= servicesStatus.catalog.toUpperCase() %></span>
+            </div>
+            <div class="service-card">
+                <h3>🛒 Cart Service</h3>
+                <span class="status" id="cartStatus">CHECKING...</span>
+            </div>
+            <div class="service-card">
+                <h3>📦 Order Service</h3>
+                <span class="status <%= servicesStatus.order %>"><%= servicesStatus.order.toUpperCase() %></span>
+            </div>
+            <div class="service-card">
+                <h3>💳 Payment Service</h3>
+                <span class="status <%= servicesStatus.payment %>"><%= servicesStatus.payment.toUpperCase() %></span>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="number" id="totalOrders">-</div>
+                <div class="label">Total Orders</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="pendingOrders">-</div>
+                <div class="label">Pending Orders</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="completedOrders">-</div>
+                <div class="label">Completed Orders</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="totalRevenue">-</div>
+                <div class="label">Total Revenue</div>
+            </div>
+        </div>
+
+        <div class="orders-section">
+            <h2>📋 Recent Orders</h2>
+            <button class="refresh-btn" onclick="loadOrders()">🔄 Refresh Orders</button>
+            
+            <div class="controls">
+                <input type="text" id="userIdFilter" placeholder="Filter by User ID">
+                <select id="statusFilter">
+                    <option value="">All Statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="processing">Processing</option>
+                    <option value="shipped">Shipped</option>
+                    <option value="delivered">Delivered</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+                <button onclick="applyFilters()">Search</button>
+            </div>
+
+            <div id="ordersContainer" class="loading">Loading orders...</div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-refresh every 10 seconds
+        setInterval(loadOrders, 10000);
+        setInterval(loadStats, 15000);
+        setInterval(checkServicesStatus, 20000);
+
+        async function loadOrders() {
+            try {
+                const response = await fetch('/api/orders?limit=50');
+                const result = await response.json();
+
+                if (result.success && Array.isArray(result.data)) {
+                    displayOrders(result.data);
+                } else {
+                    document.getElementById('ordersContainer').innerHTML = 
+                        '<div class="error-message">Failed to load orders</div>';
+                }
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                document.getElementById('ordersContainer').innerHTML = 
+                    '<div class="error-message">Error loading orders: ' + error.message + '</div>';
+            }
+        }
+
+        function displayOrders(orders) {
+            if (orders.length === 0) {
+                document.getElementById('ordersContainer').innerHTML = 
+                    '<p style="text-align: center; padding: 20px; color: #666;">No orders found</p>';
+                return;
+            }
+
+            let html = '<table class="orders-table"><thead><tr>';
+            html += '<th>Order ID</th><th>User ID</th><th>Total Price</th><th>Status</th><th>Created At</th>';
+            html += '</tr></thead><tbody>';
+
+            orders.forEach(order => {
+                const createdAt = new Date(order.created_at).toLocaleString();
+                html += '<tr>';
+                html += '<td><strong>#' + order.id + '</strong></td>';
+                html += '<td>' + order.user_id + '</td>';
+                html += '<td>$' + order.total_price.toFixed(2) + '</td>';
+                html += '<td><span class="status-badge ' + order.status + '">' + order.status.toUpperCase() + '</span></td>';
+                html += '<td>' + createdAt + '</td>';
+                html += '</tr>';
+            });
+
+            html += '</tbody></table>';
+            document.getElementById('ordersContainer').innerHTML = html;
+        }
+
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const stats = await response.json();
+
+                document.getElementById('totalOrders').textContent = stats.totalOrders || 0;
+                document.getElementById('pendingOrders').textContent = stats.pendingOrders || 0;
+                document.getElementById('completedOrders').textContent = stats.completedOrders || 0;
+                document.getElementById('totalRevenue').textContent = '$' + (stats.totalRevenue || 0).toFixed(2);
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        async function checkServicesStatus() {
+            try {
+                const response = await fetch('/api/services/status');
+                const status = await response.json();
+
+                const cartStatus = status.cart.status === 'healthy' ? 'healthy' : 'unhealthy';
+                document.getElementById('cartStatus').textContent = cartStatus.toUpperCase();
+                document.getElementById('cartStatus').className = 'status ' + cartStatus;
+            } catch (error) {
+                console.error('Error checking services status:', error);
+            }
+        }
+
+        function applyFilters() {
+            const userId = document.getElementById('userIdFilter').value;
+            const status = document.getElementById('statusFilter').value;
+
+            let url = '/api/orders?limit=50';
+            if (userId) url += '&user_id=' + encodeURIComponent(userId);
+            if (status) url += '&status=' + encodeURIComponent(status);
+
+            fetch(url)
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success && Array.isArray(result.data)) {
+                        displayOrders(result.data);
+                    }
+                })
+                .catch(error => console.error('Error applying filters:', error));
+        }
+
+        // Load initial data
+        window.addEventListener('load', () => {
+            loadOrders();
+            loadStats();
+            checkServicesStatus();
+        });
+    </script>
+</body>
+</html>

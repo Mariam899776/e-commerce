@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ecommerce-config
+  namespace: ecommerce
+data:
+  # Catalog Service configuration
+  CATALOG_SERVICE_URL: "http://catalog-service:8001"
+  CATALOG_DB_PATH: "/data/catalog.db"
+  
+  # Cart Service configuration
+  CART_SERVICE_URL: "http://cart-service:8002"
+  
+  # Order Service configuration
+  ORDER_SERVICE_URL: "http://order-service:8003"
+  ORDER_DB_PATH: "/data/orders.db"
+  
+  # Payment Service configuration
+  PAYMENT_SERVICE_URL: "http://payment-service:8004"
+  
+  # Dashboard configuration
+  DASHBOARD_SERVICE_URL: "http://dashboard:3000"
+  API_BASE_URL: "http://localhost:8080/api"
+  
+  # General configuration
+  LOG_LEVEL: "INFO"
+  ENVIRONMENT: "production"
